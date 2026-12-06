@@ -5,15 +5,23 @@ st.set_page_config(page_title="Arşivim", page_icon="🎵")
 st.title("🎵 Arşivim")
 st.caption("GitHub Release üzerindeki müzik dosyaları otomatik listelenir.")
 
-# Kendi GitHub kullanıcı adı ve depo adınızı yazın:
-REPO = "KULLANICI_ADI/DEPO_ADI"
+# İsterseniz varsayılan depoyu aşağıya yazın veya ekrandaki kutudan girin:
+DEFAULT_REPO = ""
 AUDIO_EXTENSIONS = (".mp3", ".wav", ".flac", ".m4a", ".ogg")
+
+repo_input = st.text_input(
+    "GitHub Depo (kullanici-adi/depo-adi)",
+    value=DEFAULT_REPO,
+    placeholder="Örn: mehmet/muzik-arsivim",
+).strip()
 
 
 @st.cache_data(ttl=60)
 def get_release_tracks(repo: str):
     url = f"https://api.github.com/repos/{repo}/releases"
     response = requests.get(url, timeout=15)
+    if response.status_code == 404:
+        return [], "Depo bulunamadı veya özel (private). Kullanıcı adı/depo adını ve Public görünürlüğünü kontrol edin."
     response.raise_for_status()
     releases = response.json()
 
@@ -32,16 +40,24 @@ def get_release_tracks(repo: str):
                         "url": download_url,
                     }
                 )
-    return tracks
+    return tracks, None
 
 
-query = st.text_input("Parça ara", placeholder="Dosya veya etiket ara...")
+if not repo_input or "/" not in repo_input:
+    st.info("Devam etmek için `kullanici-adi/depo-adi` biçiminde GitHub deponuzu girin.")
+    st.stop()
 
 try:
-    tracks = get_release_tracks(REPO)
+    tracks, error_msg = get_release_tracks(repo_input)
 except Exception as exc:
-    st.error(f"Release listesi alınamadı: {exc}")
+    st.error(f"Bağlantı hatası: {exc}")
     st.stop()
+
+if error_msg:
+    st.warning(error_msg)
+    st.stop()
+
+query = st.text_input("Parça ara", placeholder="Dosya veya etiket ara...")
 
 filtered = [
     t for t in tracks
