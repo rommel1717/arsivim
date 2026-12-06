@@ -8,7 +8,7 @@ tracks = [
     {
         "title": "Örnek Parça 1",
         "artist": "Sanatçı Adı",
-        "url": "https://github.com/KULLANICI_ADI/DEPO_ADI/releases/download/v1.0/ornek-parca-1.mp3",
+        "url": " https://github.com/rommel1717/arsivim/commits/m%C3%9CZ%C4%B0K,
     },
     {
         "title": "Örnek Parça 2",
